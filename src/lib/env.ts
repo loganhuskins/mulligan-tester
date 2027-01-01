@@ -13,13 +13,20 @@ export const DEFAULT_PORTS: PortDefaults = { port: 3000, e2ePort: 3100 };
 const baseShape = (defaults: PortDefaults) => ({
   PORT: portSchema(defaults.port),
   E2E_PORT: portSchema(defaults.e2ePort),
+  MTGDECKS_REFRESH: z.enum(["0", "1"]).default("0"),
 });
 
 /** Env variable names to the camelCase config the rest of the App reads. */
-const toConfig = (env: { DATABASE_PATH: string; PORT: number; E2E_PORT: number }) => ({
+const toConfig = (env: {
+  DATABASE_PATH: string;
+  PORT: number;
+  E2E_PORT: number;
+  MTGDECKS_REFRESH: string;
+}) => ({
   databasePath: env.DATABASE_PATH,
   port: env.PORT,
   e2ePort: env.E2E_PORT,
+  refreshMetagame: env.MTGDECKS_REFRESH === "1",
 });
 
 const developmentSchema = (defaults: PortDefaults) =>

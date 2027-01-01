@@ -1,0 +1,9 @@
+{
+  "format": "Standard",
+  "fetchedAt": "2026-12-25T12:00:00.000Z",
+  "decks": [
+    { "name": "Azorius Momo", "share": 30 },
+    { "name": "Jund Biotech", "share": 15 },
+    { "name": "Burn", "share": 5 }
+  ]
+}

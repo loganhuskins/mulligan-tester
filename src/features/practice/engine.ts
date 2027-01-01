@@ -2,6 +2,7 @@ import { getCardInfo, type Catalog } from "./card-info.ts";
 import { draw, schedule } from "./schedule.ts";
 import { z } from "zod";
 import { readDeck, readPlan } from "./lists.ts";
+import { metagameSchema } from "./metagame.ts";
 
 export function countCards(deck: string) {
   const cards = readDeck(deck);
@@ -22,6 +23,7 @@ export const setupSchema = z.object({
   order: z.string().max(16384).optional(),
   start: z.enum(["7", "6", "5", "4", "mixed"]).optional(),
   matchups: z.string().max(4096),
+  metagame: metagameSchema.optional(),
 });
 
 export const handSchema = z.object({
@@ -62,7 +64,7 @@ export function prepare(setup: Setup, catalog: Catalog = {}): Prepared {
   if (!result.ok) return result;
   const { plans } = result;
   const random = randomSource(setup.seed);
-  const scheduled = schedule(setup, plans, random);
+  const scheduled = schedule(parsed.data, plans, random);
   if (!scheduled.ok) return scheduled;
   const dealt = dealHands(
     scheduled.hands,

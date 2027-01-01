@@ -51,6 +51,11 @@ export function Navigation() {
             For separate plans, use [Control | play] and [Control | draw]. Each group of three has
             one pre-board hand and two post-board hands.
           </p>
+          <h3>Opponents</h3>
+          <p>
+            MTGDecks supplies 30-day shares each week. A plan limits the field to matched decks. If
+            none match, each plan gets equal weight. Use Advanced options to set your own mix.
+          </p>
           <h3>Decisions</h3>
           <p>
             Each mulligan deals seven again. Select the cards to bottom in order before you keep.

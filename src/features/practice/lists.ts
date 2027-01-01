@@ -162,6 +162,12 @@ function readSections(text: string): { ok: true; sections: Section[] } | Failure
   return { ok: true, sections };
 }
 
+export function planNames(text: string) {
+  const result = readSections(text);
+  if (!result.ok) return [];
+  return [...new Map(result.sections.map(({ name }) => [name.toLowerCase(), name])).values()];
+}
+
 export function readPlan(
   text: string,
   deck: Deck,

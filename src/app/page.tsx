@@ -1,4 +1,6 @@
 import { Composer } from "@/features/practice/composer";
+import { availableMetagames } from "@/features/practice/metagame-cache";
+import { getConfig } from "@/lib/env";
 import { runId, runStore } from "@/features/practice/run-store";
 
 export default async function HomePage({
@@ -21,7 +23,11 @@ export default async function HomePage({
           </h1>
         </div>
       </div>
-      <Composer key={previous?.id ?? 0} previous={previous?.setup} />
+      <Composer
+        key={previous?.id ?? 0}
+        previous={previous?.setup}
+        metagames={availableMetagames(getConfig().databasePath + ".metagame")}
+      />
     </main>
   );
 }

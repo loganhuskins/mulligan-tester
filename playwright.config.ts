@@ -37,6 +37,7 @@ export default defineConfig({
           timeout: 120_000,
           env: {
             DATABASE_PATH: "./data/e2e.db",
+            MTGDECKS_REFRESH: "0",
             NEXT_DIST_DIR: ".next-e2e",
             PORT: String(e2ePort),
             E2E_PORT: String(e2ePort),

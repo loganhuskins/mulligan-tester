@@ -25,7 +25,7 @@ Sideboard
 2 Negate
 ```
 
-The example above is a small practice list. The importer accepts 7 to 500 main cards. It does not enforce tournament legality. The format labels the run.
+The example above is a small practice list. The importer accepts 7 to 500 main cards. It does not enforce tournament legality. The format selects the opponent pool.
 
 For JSON, use a main array and an optional sideboard array. Each entry needs a name and a numeric count.
 
@@ -49,22 +49,39 @@ For JSON, use a main array and an optional sideboard array. Each entry needs a n
 - For Markdown guides, use a level-two matchup heading and a level-four **My Sideboard Plan** heading. Put quantity bullets below **In** and **Out** in bold.
 - A plan gives one pre-board hand and two post-board hands per three. For other counts, the app rounds the pre-board count to the nearest whole hand. Without a plan, all hands use the main deck.
 
+### Opponents
+
+Open **MTGDecks** under **Run settings** to see the source shares and the date of the last refresh. The app uses the [overall 30-day metagame](https://mtgdecks.net/Standard/metagame:last-30-days) for Standard, Pioneer, Modern, Legacy, Vintage, Pauper, Historic and Timeless.
+
+The dealer takes the top 20 named decks by share. It skips the mixed Rogue category. If the format has fewer than 20 named decks, it uses them all. It scales the selected shares to fill the run. Each deck gets within one hand of its target. Small shares still have a chance in short runs.
+
+| Input              | Opponents                                                                          |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| Manual order       | The specified sequence                                                             |
+| Custom matchup mix | The specified opponents and weights                                                |
+| Sideboard plan     | Only matching plans, weighted by share. If none match, all plans get equal weight. |
+| Decklist only      | The selected format's field, or Unknown when unavailable                           |
+
+The app recognizes common abbreviations like `UW Momo` for `Azorius Momo`. A specific name matches before an abbreviation. The dealer never guesses between ambiguous plans.
+
+Compose enables weekly refreshes. Use `MTGDECKS_REFRESH=1 pnpm dev` for local development. The server checks the cache at startup and hourly. It requests only missing formats or snapshots at least seven days old. A failed request leaves the last good file intact. The next hourly check retries. Only format names leave the server. The files live in `<DATABASE_PATH>.metagame/` on the data volume.
+
 ### Advanced options
 
-| Option       | Behavior                                                                                                                           |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Start at     | Seven by default. Mixed targets 60% at seven, 30% at six, 8% at five and 2% at four.                                               |
-| Matchup mix  | One name per line. Use a percentage like `Control 60%` or let the app split the rest equally. The plan supplies the default names. |
-| Manual order | One hand per line, e.g. `Control \| draw \| 6`. This replaces the count and matchup mix.                                           |
-| Land filter  | Exclude all-land and landless offers. Requires a local card catalog.                                                               |
-| Choose hands | Select a subset before you start. With a plan, keep the same pre/post ratio.                                                       |
-| Seed         | Case-sensitive. The same list, settings, seed and catalog reproduce a deal.                                                        |
+| Option       | Behavior                                                                                                                         |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| Start at     | Seven by default. Mixed targets 60% at seven, 30% at six, 8% at five and 2% at four.                                             |
+| Matchup mix  | One name per line. Use a percentage like `Control 60%` or let the app split the rest equally. Leave blank for automatic weights. |
+| Manual order | One hand per line, e.g. `Control \| draw \| 6`. This replaces the count and matchup mix.                                         |
+| Land filter  | Exclude all-land and landless offers. Requires a local card catalog.                                                             |
+| Choose hands | Select a subset before you start. With a plan, keep the same pre/post ratio.                                                     |
+| Seed         | Case-sensitive. The same list, settings, seed, metagame snapshot and catalog reproduce a deal.                                   |
 
 ## Resume, replay and share
 
 **History** searches names, formats and seeds. SQLite stores all offers and each submitted decision. Use **Resume** after a break. **Reuse list** clears the seed for a fresh run.
 
-**Replay seed** starts another run from the saved cards. The original stays intact. Select **Compare with original** in the new review to see both sets of decisions.
+**Replay seed** uses the saved hands even after a metagame refresh. The original stays intact. **Reuse list** takes the current field. Select **Compare with original** in the new review to see both sets of decisions.
 
 **Export review** downloads one self-contained HTML file. The recipient opens it offline in a browser. It includes the list, plan and every offer you saw. It shows your notes and the order of bottom cards. Unseen redraws and other runs stay out of the file. Use **Print / PDF** for a paper copy or a PDF attachment.
 
