@@ -18,6 +18,8 @@ export COMPOSE_FILE="$PWD/deploy/compose.yaml"
 
 export COMPOSE_PROJECT_NAME=app-container-check
 export IMAGE_TAG=container-check
+# The test stack has no need for live third-party data.
+export MTGDECKS_REFRESH=0
 PORT="$(node -e 'const s=require("node:net").createServer().listen(0,()=>{console.log(s.address().port);s.close()})')"
 export PORT
 url="http://localhost:$PORT"
@@ -42,6 +44,7 @@ docker compose up --build --detach --wait >&2
 curl --fail --silent --show-error "$url/api/health" >/dev/null
 
 echo "== Run the e2e suite against the container"
+docker compose exec -T app sh -c 'mkdir -p "$DATABASE_PATH.metagame"; cat > "$DATABASE_PATH.metagame/Standard.json"' < e2e/fixtures/Standard.json
 E2E_BASE_URL="$url" pnpm test:e2e
 
 echo "== Write a marker row, then recreate the containers keeping the volume"

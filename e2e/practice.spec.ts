@@ -67,7 +67,7 @@ test("manual order, notes and a case-sensitive seed survive an export and a sear
 }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Load example" }).click();
-  await page.getByText("Advanced options").click();
+  await page.getByText("Advanced options", { exact: true }).click();
   await page.getByPlaceholder("Random").fill("mixed-Seed");
   await page.getByLabel("Manual order").fill("Control | play | 4");
   await page.getByRole("button", { name: "Start run" }).click();
@@ -94,4 +94,41 @@ test("the setup page fits narrow and tablet screens", async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
+});
+
+test("the default mix uses cached shares, responds to the plan and gives manual choices priority", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const opponents = page.getByText("MTGDecks", { exact: true });
+  await expect(opponents).toBeVisible();
+  await opponents.click();
+  await expect(page.getByText("Azorius Momo", { exact: true })).toBeVisible();
+  await expect(page.getByText("30%", { exact: true })).toBeVisible();
+  await page.getByLabel("Decklist", { exact: true }).fill("7 Island\n\nSideboard\n7 Forest");
+  await page.getByLabel("Hands", { exact: true }).fill("10");
+  await page.getByText("Advanced options", { exact: true }).click();
+  await page.getByLabel("Choose hands before the run").check();
+  const choose = page.getByRole("button", { name: "Choose hands", exact: true });
+  await choose.click();
+  const rows = page.locator(".pool-list button");
+  await expect(rows.filter({ hasText: "Azorius Momo" })).toHaveCount(6);
+  await expect(rows.filter({ hasText: "Jund Biotech" })).toHaveCount(3);
+  await expect(rows.filter({ hasText: "Burn" })).toHaveCount(1);
+  await page.getByText("Edit setup").click();
+  await page.getByRole("button", { name: "Sideboard plan" }).click();
+  await page
+    .getByLabel("Sideboard plan", { exact: true })
+    .fill("[UW Momo]\n+7 Forest\n-7 Island\n[Jund Biotech]\n+1 Forest\n-1 Island");
+  await expect(page.getByText("2 of 3 matched", { exact: false })).toBeVisible();
+  await page.getByLabel("Hands", { exact: true }).fill("12");
+  await choose.click();
+  await expect(rows.filter({ hasText: "UW Momo" })).toHaveCount(8);
+  await expect(rows.filter({ hasText: "Jund Biotech" })).toHaveCount(4);
+  await expect(rows.filter({ hasText: "Post-board" })).toHaveCount(8);
+  await page.getByText("Edit setup").click();
+  await page.getByText("Advanced options", { exact: true }).click();
+  await page.getByLabel("Matchup mix").fill("Jund Biotech 100%");
+  await choose.click();
+  await expect(rows.filter({ hasText: "Jund Biotech" })).toHaveCount(12);
 });

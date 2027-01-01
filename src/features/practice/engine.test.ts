@@ -288,3 +288,79 @@ it("reports missing classifications or an impossible land filter", () => {
     prepare({ ...defaults, deck: "10 Forest\n2 Unknown", balanced: true }, catalog),
   ).toMatchObject({ ok: false });
 });
+
+const metagame = {
+  format: "Standard",
+  fetchedAt: "2026-12-28T02:00:00Z",
+  decks: [
+    { name: "Burn", share: 30 },
+    { name: "Control", share: 10 },
+    { name: "Combo", share: 20 },
+  ],
+};
+
+it("normalizes the snapshot to fill a repeatable run without an unknown remainder", () => {
+  const settings = { format: "Standard", count: 12, metagame };
+  const run = deal(settings);
+  expect(run.matchups).toEqual(["Burn", "Control", "Combo"]);
+  expect(run.hands.filter((h) => h.matchup === "Burn")).toHaveLength(6);
+  expect(run.hands.filter((h) => h.matchup === "Control")).toHaveLength(2);
+  expect(run.hands.filter((h) => h.matchup === "Combo")).toHaveLength(4);
+  expect(deal(settings)).toEqual(run);
+  expect(setupSchema.parse({ ...defaults, ...settings })).toMatchObject({ metagame });
+});
+
+it("renormalizes the matched plans, uses their names and applies their own swaps", () => {
+  const settings = {
+    format: "Standard",
+    count: 12,
+    metagame,
+    plan: plan.replace("Burn", "burn") + "\n[Other]\n+1 Duress\n-1 Swamp",
+  };
+  const run = deal(settings);
+  expect(run.matchups).toEqual(["burn", "Control"]);
+  expect(run.hands.filter((h) => h.matchup === "burn")).toHaveLength(9);
+  expect(run.hands.filter((h) => h.matchup === "Control")).toHaveLength(3);
+  expect(run.hands.filter((h) => h.post)).toHaveLength(8);
+  for (const hand of run.hands.filter((h) => h.post)) {
+    expect(hand.draws[0]?.filter((card) => card === "Forest")).toHaveLength(
+      hand.matchup === "burn" ? 4 : 3,
+    );
+  }
+});
+
+it("keeps the previous deal for custom weights, manual order, other formats or no matches", () => {
+  for (const override of [
+    { matchups: "Burn 50%\nMill 50%" },
+    { order: "Aggro | draw | 6\nBurn | play | 7", matchups: "invalid 200%" },
+    { format: "Modern" },
+    { plan: plan.replace("Burn", "Tempo").replace("Control", "Mirror") },
+  ]) {
+    const settings = { format: "Standard", ...override };
+    expect(deal({ ...settings, metagame })).toEqual(deal(settings));
+  }
+});
+
+it("gives rare archetypes a turn over short runs with bounded rounding per deck", () => {
+  const decks = Array.from({ length: 20 }, (_, index) => ({
+    name: "Deck " + index,
+    share: (20 - index) / 3,
+  }));
+  const seen = new Set<string>();
+  const total = decks.reduce((sum, d) => sum + d.share, 0);
+  for (let seed = 0; seed < 100; seed++) {
+    const run = deal({
+      format: "Standard",
+      count: 12,
+      seed: String(seed),
+      metagame: { ...metagame, decks },
+    });
+    expect(run.hands).toHaveLength(12);
+    for (const hand of run.hands) seen.add(hand.matchup);
+    for (const { name, share } of decks) {
+      const count = run.hands.filter((h) => h.matchup === name).length;
+      expect(Math.abs(count - (12 * share) / total)).toBeLessThan(1);
+    }
+  }
+  expect(seen.size).toBe(20);
+});

@@ -22,21 +22,12 @@ import { cn } from "@/lib/utils";
 import { previewRun, startRun } from "./actions";
 import { defaults, example } from "./example";
 import { handNumber } from "./run";
+import { metagameFormats } from "./formats";
+import type { CachedMetagame } from "./metagame-cache";
+import { Opponents } from "./opponents";
 
 type Field = "deck" | "plan";
-const formats = [
-  "Standard",
-  "Pioneer",
-  "Modern",
-  "Legacy",
-  "Vintage",
-  "Pauper",
-  "Commander",
-  "Limited",
-  "Historic",
-  "Timeless",
-  "Other",
-];
+const formats = [...metagameFormats, "Commander", "Limited", "Other"];
 const uploadSchema = z
   .string()
   .max(262144)
@@ -71,7 +62,13 @@ function UploadButton({ field, read }: { field: Field; read: (field: Field, file
 
 // Prevent file selection until React can handle the change event.
 const subscribe = () => () => {};
-export function Composer({ previous }: { previous: Setup | undefined }) {
+export function Composer({
+  previous,
+  metagames,
+}: {
+  previous: Setup | undefined;
+  metagames: CachedMetagame[];
+}) {
   const ready = useSyncExternalStore(
     subscribe,
     () => true,
@@ -84,6 +81,8 @@ export function Composer({ previous }: { previous: Setup | undefined }) {
   const [picked, setPicked] = useState<number[]>([]);
   const [curate, setCurate] = useState(false);
   const manual = Boolean(setup.order?.trim());
+  const metagame =
+    manual || setup.matchups.trim() ? undefined : metagames.find((m) => m.format === setup.format);
   const count = manual
     ? (setup.order?.split("\n").filter((s) => s.trim()).length ?? 0)
     : setup.count;
@@ -97,7 +96,7 @@ export function Composer({ previous }: { previous: Setup | undefined }) {
       setError(guideError);
       return;
     }
-    const clean = { ...setup, plan };
+    const clean = { ...setup, plan, metagame };
     if (curate && !pool.length) {
       if (!clean.seed.trim()) clean.seed = crypto.getRandomValues(new Uint32Array(1)).join("");
       clean.seed = clean.seed.trim();
@@ -144,6 +143,7 @@ export function Composer({ previous }: { previous: Setup | undefined }) {
     >
       <Sources setup={setup} count={count} patch={patch} setError={setError} begin={begin} />
       <Settings
+        metagame={metagame}
         setup={setup}
         patch={patch}
         count={count}
@@ -158,6 +158,7 @@ export function Composer({ previous }: { previous: Setup | undefined }) {
 }
 
 type SettingsProps = {
+  metagame: CachedMetagame | undefined;
   setup: Setup;
   patch: (values: Partial<Setup>) => void;
   count: number;
@@ -167,7 +168,17 @@ type SettingsProps = {
   error: string;
   busy: boolean;
 };
-function Settings({ setup, patch, count, manual, curate, setCurate, error, busy }: SettingsProps) {
+function Settings({
+  setup,
+  patch,
+  count,
+  manual,
+  curate,
+  setCurate,
+  error,
+  busy,
+  metagame,
+}: SettingsProps) {
   return (
     <section className="panel settings">
       <h2>
@@ -215,6 +226,7 @@ function Settings({ setup, patch, count, manual, curate, setCurate, error, busy 
           </div>
         </div>
       </div>
+      <Opponents setup={setup} metagame={metagame} />
       <fieldset>
         <legend>Play or draw</legend>
         <div className="segment">
@@ -279,7 +291,7 @@ function Settings({ setup, patch, count, manual, curate, setCurate, error, busy 
             </label>
           </div>
           <label>
-            Matchup mix
+            Matchup mix <span>Overrides automatic opponents</span>
             <textarea
               disabled={manual}
               value={setup.matchups}

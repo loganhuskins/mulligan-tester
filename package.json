@@ -34,6 +34,7 @@
     "@fontsource-variable/dm-sans": "6.0.2",
     "@fontsource-variable/fraunces": "6.0.3",
     "better-sqlite3": "13.2.0",
+    "cheerio": "1.2.0",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
     "drizzle-orm": "0.45.4",

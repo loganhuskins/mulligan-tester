@@ -519,7 +519,7 @@ summary::-webkit-details-marker {
 summary svg {
   width: 16px;
 }
-details[open] > summary svg {
+details[open] > summary svg:last-child {
   transform: rotate(90deg);
 }
 .advanced {
@@ -1102,5 +1102,67 @@ button.choice-card:hover:enabled {
   }
   .search input[type="search"] {
     font-size: 13px;
+  }
+}
+
+.settings .opponents,
+.no-meta {
+  background: #f1f5ff;
+  color: #3455ad;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 13px;
+  min-width: 0;
+}
+.opponents summary {
+  justify-content: start;
+  gap: 7px;
+  color: #284aa8;
+  font-size: 13px;
+}
+.opponents .meta-count {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 550;
+  color: #46618d;
+}
+.meta-info,
+.opponents li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.meta-info {
+  margin: 12px 0 6px;
+  font-size: 12px;
+  color: var(--dim);
+}
+.meta-info a {
+  text-decoration: underline;
+}
+.opponents ol {
+  background: white;
+  border-radius: 8px;
+  padding: 4px 10px;
+  max-height: 254px;
+  overflow: auto;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.opponents li {
+  padding: 7px 0;
+  overflow-wrap: anywhere;
+}
+.opponents li + li {
+  border-top: 1px solid #e9edf5;
+}
+.opponents .stale {
+  color: #935009;
+  margin-top: 10px;
+}
+@media (max-width: 385px) {
+  .opponents summary > svg:first-child {
+    display: none;
   }
 }

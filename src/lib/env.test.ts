@@ -13,7 +13,7 @@ describe("loadConfig", () => {
   it("returns the config for a valid env", () => {
     expect(loadConfig({ DATABASE_PATH: "/tmp/x.db" })).toEqual({
       ok: true,
-      config: { databasePath: "/tmp/x.db", port: 3000, e2ePort: 3100 },
+      config: { databasePath: "/tmp/x.db", port: 3000, e2ePort: 3100, refreshMetagame: false },
     });
   });
 
@@ -29,7 +29,7 @@ describe("parseEnv in development", () => {
     const result = parseEnv({ NODE_ENV: "development" });
     expect(result).toEqual({
       ok: true,
-      config: { databasePath: "./data/dev.db", port: 3000, e2ePort: 3100 },
+      config: { databasePath: "./data/dev.db", port: 3000, e2ePort: 3100, refreshMetagame: false },
     });
   });
 
@@ -45,7 +45,7 @@ describe("parseEnv in development", () => {
     });
     expect(result).toEqual({
       ok: true,
-      config: { databasePath: "/tmp/x.db", port: 3456, e2ePort: 3457 },
+      config: { databasePath: "/tmp/x.db", port: 3456, e2ePort: 3457, refreshMetagame: false },
     });
   });
 });
@@ -64,7 +64,7 @@ describe("parseEnv in production", () => {
     const result = parseEnv({ NODE_ENV: "production", DATABASE_PATH: "/data/app.db" });
     expect(result).toEqual({
       ok: true,
-      config: { databasePath: "/data/app.db", port: 3000, e2ePort: 3100 },
+      config: { databasePath: "/data/app.db", port: 3000, e2ePort: 3100, refreshMetagame: false },
     });
   });
 });
@@ -104,4 +104,12 @@ describe("port defaults", () => {
     const result = parseEnv({ PORT: "4000", E2E_PORT: "4100" }, { port: 3200, e2ePort: 3650 });
     expect(result.ok && [result.config.port, result.config.e2ePort]).toEqual([4000, 4100]);
   });
+});
+
+it("enables the weekly importer only with an explicit switch", () => {
+  expect(loadConfig({ MTGDECKS_REFRESH: "1" })).toMatchObject({
+    ok: true,
+    config: { refreshMetagame: true },
+  });
+  expect(loadConfig({ MTGDECKS_REFRESH: "maybe" }).ok).toBe(false);
 });

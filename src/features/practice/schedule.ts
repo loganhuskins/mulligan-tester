@@ -1,5 +1,6 @@
 import type { Matchup } from "./lists.ts";
 import type { Hand, Setup } from "./engine.ts";
+import { matchedDecks, type Metagame } from "./metagame.ts";
 
 type Failure = { ok: false; error: string };
 type Opponents = Map<string, Matchup>;
@@ -113,10 +114,38 @@ function readMix(
   return { ok: true, entries };
 }
 
+// Place one point per hand at equal intervals with a single random offset.
+// Short runs can include small archetypes, with at most one hand of rounding error per deck.
+function sample(decks: Metagame["decks"], count: number, random: () => number) {
+  const total = decks.reduce((sum, deck) => sum + deck.share, 0);
+  const offset = random();
+  const pool: string[] = [];
+  let cumulative = 0;
+  for (const { name, share } of decks) {
+    cumulative += share;
+    const boundary = (cumulative / total) * count;
+    while (pool.length + offset < boundary) pool.push(name);
+  }
+  return draw(pool, count, random);
+}
+
 function automatic(setup: Setup, plans: Opponents, random: () => number): Schedule {
   const names = lines(setup.matchups);
+  const planNames = Array.from(plans.values(), (plan) => plan.name);
+  const decks =
+    !names.length && setup.metagame?.format === setup.format
+      ? matchedDecks(setup.metagame, planNames)
+      : [];
+  if (decks.length) {
+    const slots = sample(decks, setup.count, random).map((name) => ({
+      matchup: plans.get(name.toLowerCase()) ?? { name },
+      position: setup.position,
+      start: setup.start,
+    }));
+    return { ok: true, slots, names: decks.map((deck) => deck.name) };
+  }
   if (!names.length) {
-    for (const matchup of plans.values()) names.push(matchup.name);
+    names.push(...planNames);
     if (!names.length) names.push("Unknown");
   }
   const mix = readMix(names, plans);
