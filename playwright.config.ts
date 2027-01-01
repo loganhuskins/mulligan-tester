@@ -11,13 +11,9 @@ const { e2ePort } = loaded.config;
 const externalBaseUrl = process.env["E2E_BASE_URL"];
 const baseURL = externalBaseUrl ?? `http://localhost:${e2ePort}`;
 
-// The suite's own server has a throwaway database, so the empty-state check may clear it.
-// An external App keeps its data unless the caller opts in with E2E_RESET_DATA=1.
-if (!externalBaseUrl) process.env["E2E_RESET_DATA"] = "1";
-
 export default defineConfig({
   testDir: "./e2e",
-  // Tasks share one database, so tests run one at a time.
+  // The tests share one database. Run one at a time.
   fullyParallel: false,
   workers: 1,
   forbidOnly: Boolean(process.env["CI"]),

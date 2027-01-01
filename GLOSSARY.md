@@ -1,8 +1,14 @@
-# TypeScript App Template
+# Mulligan
 
-A public starting point for independent, self-hosted TypeScript web apps. This repo is the Template; each new project is an App generated from it.
+**Run** means one saved practice session with its list, settings, hands and decisions.
 
-## Language
+**Hand** means a single matchup, position and board state. Each mulligan produces another offer for that hand.
+
+**Offer** means the seven cards shown for a decision at a particular hand size.
+
+**Seed** means the case-sensitive input to the dealer. A replay uses the saved offers.
+
+## Inherited vocabulary
 
 **Template**:
 This repository: the shared starting point that Apps are generated from.

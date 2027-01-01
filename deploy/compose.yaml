@@ -3,7 +3,7 @@
 # All configuration comes from the environment (see .env.example); these are the defaults.
 services:
   migrate:
-    image: typescript-app-template:${IMAGE_TAG:-local}
+    image: mulligan-tester:${IMAGE_TAG:-local}
     build:
       context: ..
       dockerfile: deploy/Dockerfile
@@ -15,7 +15,7 @@ services:
     restart: "no"
 
   app:
-    image: typescript-app-template:${IMAGE_TAG:-local}
+    image: mulligan-tester:${IMAGE_TAG:-local}
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -24,7 +24,7 @@ services:
       DATABASE_PATH: ${DATABASE_PATH:-/data/app.db}
       PORT: ${PORT:-3000}
     ports:
-      - "${PORT:-3000}:${PORT:-3000}"
+      - "127.0.0.1:${PORT:-3000}:${PORT:-3000}"
     volumes:
       - data:/data
     restart: unless-stopped
