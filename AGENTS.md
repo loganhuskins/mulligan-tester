@@ -1,6 +1,6 @@
-# typescript-app-template
+# mulligan-tester
 
-The Template: a public starting point for self-hosted TypeScript web apps (see `GLOSSARY.md` for terms such as Template, App, Example feature, Task). One Next.js App Router app, its code in `src/`. Decisions live in `docs/adr/`.
+Mulligan is a single-user practice tool. See `README.md` for deck and plan formats. App code lives in `src/`. Decisions live in `docs/adr/`.
 
 ## Stack
 
@@ -23,7 +23,6 @@ Node 26 and pnpm 12 (pinned by `mise.toml`, matching `engines.node` and `package
 - Env is parsed only in `src/lib/env.ts`; `.env.example` lists every variable, and the scripts load an optional `.env.local`. The e2e server uses `E2E_PORT` and `data/e2e.db`, apart from `pnpm dev`.
 - Run Fallow after adding, moving or deleting files or exports, and fix its findings instead of ignoring them. Use ast-grep for structural search and codebase-wide rewrites instead of regex; `pnpm lint:glossary` rejects names that use a GLOSSARY.md _Avoid_ term. See `docs/development/analysis.md`.
 - Integration tests are `*.integration.test.ts`; e2e specs live in `e2e/`.
-- `pnpm test:setup` (`src/setup/*.setup.test.ts`, slow, Template only, own CI job, not in `check:full`) sets up a fresh export of `HEAD` per Profile and runs that App's `check:full`; commit first, it tests `HEAD`. A new Profile adds one entry to `RUNS`.
 
 ## Code organisation
 
@@ -33,11 +32,11 @@ Node 26 and pnpm 12 (pinned by `mise.toml`, matching `engines.node` and `package
 - `src/app/` routes and layouts (Server Components by default; Client Components only for interaction).
 - `src/components/ui/` shadcn/ui components; `src/lib/` shared helpers.
 - A feature lives in its own folder. A directory exists only when something lives in it.
-- `src/features/tasks/` is the Example feature: `task-input.ts` (Zod schema), `task-store.ts` (the only module touching the `tasks` table), `actions.ts` (Server Actions for create, edit, status change and delete; the store returns an explicit `not-found` result for a missing Task), and its components (`task-row.tsx` is the per-Task client component; `task-feedback.tsx` is the live region that reports outcomes). Its table is in `src/lib/schema.ts`; the migrations are in `drizzle/`.
+- `src/features/practice/` owns the dealer, imports and review. Only `run-store.ts` reads or writes the runs table. Keep saved deals stable when the dealer changes.
 
 ## Shared paths
 
-`typescript-cli-template` copies the paths below from this Template unchanged and fails its CI when a copy differs from `main` here (ADR 0008). So a shared path holds nothing specific to web apps: it never names Next.js, React, Tailwind, shadcn/ui, Playwright, Drizzle, SQLite, Docker or a port. Web content goes in the file of this Template's own beside it. The one exception is the Docker prune rule in `.claude/hooks/check-bash.mjs` and its test, which guards a machine-wide resource.
+`typescript-cli-template` shares the paths below with the upstream Template (ADR 0008). So a shared path holds nothing specific to web apps: it never names Next.js, React, Tailwind, shadcn/ui, Playwright, Drizzle, SQLite, Docker or a port. Web content goes in the file of this Template's own beside it. The one exception is the Docker prune rule in `.claude/hooks/check-bash.mjs` and its test, which guards a machine-wide resource.
 
 | Shared path                                                     | This Template's own part                                  |
 | --------------------------------------------------------------- | --------------------------------------------------------- |
@@ -50,7 +49,7 @@ Node 26 and pnpm 12 (pinned by `mise.toml`, matching `engines.node` and `package
 | `.claude/agents/`, `.claude/hooks/`, `.claude/settings.json`    | none                                                      |
 | `mise.toml`, `.worktreeinclude`, `config/ast-grep/sgconfig.yml` | none                                                      |
 
-Not shared, so the CLI Template keeps its own: `.oxfmtrc.json` (Oxfmt has no `extends`), `.gitignore` (git has no include; the block above its "Web app only" marker is the part to keep in step by hand), `config/.fallowrc.json` (its entries and ignores are this Template's files and web dependencies), `config/ast-grep/rules/` (the glossary rule holds this Template's own terms), and `docs/development/worktrees.md` and `docs/development/analysis.md` (mostly web content). The Static overlay (`src/setup/static/`) never replaces a shared path; it replaces the Template's own part instead.
+Not shared, so the CLI Template keeps its own: `.oxfmtrc.json` (Oxfmt has no `extends`), `.gitignore` (git has no include; the block above its "Web app only" marker is the part to keep in step by hand), `config/.fallowrc.json` (its entries and ignores are this Template's files and web dependencies), `config/ast-grep/rules/` (the glossary rule holds this Template's own terms), and `docs/development/worktrees.md` and `docs/development/analysis.md` (mostly web content).
 
 ## Database and migrations
 

@@ -15,7 +15,7 @@ Every deploy file lives in `deploy/`, but the build context is the repo root: `d
 
 ```sh
 docker compose up --build         # migrate, then the App on http://localhost:3000
-docker compose down               # stop; the named volume `data` keeps your Tasks
+docker compose down               # stop; the named volume `data` keeps your runs
 docker compose down --volumes     # stop and delete the data
 ```
 
@@ -32,10 +32,10 @@ pnpm check:container      # scripts/check-container.sh; needs Docker, curl and t
 The script runs the deployment shape end to end, in its own compose project (`app-container-check`, its own image tag, volume and a free port) that it removes on exit:
 
 1. `docker compose up --build --wait` on a fresh volume: migrate runs, the App starts and reports healthy.
-2. The e2e suite against it: `E2E_BASE_URL=<url> E2E_RESET_DATA=1 pnpm test:e2e`.
-3. Writes a marker row to its own `container_check` table, recreates the containers keeping the volume (migrate runs again on the persisted data), and asserts the row is still there. It touches no feature's table, so it keeps working after the Example feature is removed.
+2. The e2e suite against it: `E2E_BASE_URL=<url> pnpm test:e2e`.
+3. Writes a marker row to its own `container_check` table, recreates the containers keeping the volume (migrate runs again on the persisted data), and asserts the row is still there. It leaves the runs table intact.
 
-To run the suite against a container you started yourself, set only the base URL: `E2E_BASE_URL=http://localhost:3000 pnpm test:e2e`. The suite creates its own Tasks and works with any existing data. Its empty-state check needs an empty list, so it deletes every Task only when `E2E_RESET_DATA=1` is set; otherwise it skips itself when Tasks exist. Set that only for data you can lose. The suite's own server (no `E2E_BASE_URL`) sets it automatically, because its database is thrown away each run. That is how the empty state is checked at both the desktop and the mobile viewport.
+Use `E2E_BASE_URL=http://localhost:3000 pnpm test:e2e` only against a disposable container. The suite creates practice runs.
 
 The check is not in CI. The `docker` job only builds the image, with no Node, pnpm or Playwright set up; adding the check would mean installing dependencies and a browser there too, roughly doubling that job, for a path the release workflow's image already shares. Run it locally before changing `deploy/Dockerfile`, `deploy/Dockerfile.dockerignore`, `deploy/compose.yaml` or `scripts/migrate.ts`.
 
@@ -59,7 +59,7 @@ services:
     init: true
     depends_on:
       migrate: { condition: service_completed_successfully }
-    ports: ["3000:3000"]
+    ports: ["127.0.0.1:3000:3000"]
     volumes: [data:/data]
 volumes:
   data:

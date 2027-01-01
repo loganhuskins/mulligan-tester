@@ -1,5 +1,5 @@
 {
-  "name": "typescript-app-template",
+  "name": "mulligan-tester",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -16,8 +16,8 @@
     "test": "pnpm test:unit && pnpm test:integration && pnpm test:e2e",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
-    "test:setup": "vitest run --project setup",
     "test:e2e": "node --env-file-if-exists=.env.local node_modules/@playwright/test/cli.js test",
+    "cards:catalog": "node scripts/card-catalog.ts",
     "db:generate": "node --env-file-if-exists=.env.local node_modules/drizzle-kit/bin.cjs generate --config config/drizzle.config.ts",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.ts",
     "db:studio": "node --env-file-if-exists=.env.local node_modules/drizzle-kit/bin.cjs studio --config config/drizzle.config.ts",
@@ -31,6 +31,8 @@
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
+    "@fontsource-variable/dm-sans": "6.0.2",
+    "@fontsource-variable/fraunces": "6.0.3",
     "better-sqlite3": "13.2.0",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",

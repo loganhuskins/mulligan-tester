@@ -1,25 +1,27 @@
-import { CreateTaskForm } from "@/features/tasks/create-task-form";
-import { TaskList } from "@/features/tasks/task-list";
+import { Composer } from "@/features/practice/composer";
+import { runId, runStore } from "@/features/practice/run-store";
 
-// Reads the database on every request, so it must not be prerendered at build time.
-export const dynamic = "force-dynamic";
-
-export default function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ from?: string }>;
+}) {
+  const from = runId.safeParse((await searchParams).from);
+  const previous = from.success ? runStore().find(from.data) : undefined;
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-8 p-4 sm:p-6">
-      <h1 className="text-2xl font-semibold">Tasks</h1>
-      <section aria-labelledby="add-task-heading" className="flex flex-col gap-4">
-        <h2 id="add-task-heading" className="text-lg font-medium">
-          Add a task
-        </h2>
-        <CreateTaskForm />
-      </section>
-      <section aria-labelledby="task-list-heading" className="flex flex-col gap-4">
-        <h2 id="task-list-heading" className="text-lg font-medium">
-          Your tasks
-        </h2>
-        <TaskList />
-      </section>
+    <main className="wrap">
+      <div className="hero">
+        <div>
+          <div className="eyebrow">
+            <span />
+            Opening hand practice
+          </div>
+          <h1>
+            New run<span>.</span>
+          </h1>
+        </div>
+      </div>
+      <Composer key={previous?.id ?? 0} previous={previous?.setup} />
     </main>
   );
 }

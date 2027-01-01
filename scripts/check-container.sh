@@ -42,8 +42,7 @@ docker compose up --build --detach --wait >&2
 curl --fail --silent --show-error "$url/api/health" >/dev/null
 
 echo "== Run the e2e suite against the container"
-# The volume is disposable, so E2E_RESET_DATA=1 lets the suite clear data it needs empty.
-E2E_BASE_URL="$url" E2E_RESET_DATA=1 pnpm test:e2e
+E2E_BASE_URL="$url" pnpm test:e2e
 
 echo "== Write a marker row, then recreate the containers keeping the volume"
 # The marker table is created here, outside Drizzle's migrations, and never ships: the volume
